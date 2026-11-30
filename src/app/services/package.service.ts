@@ -1,10 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Observable, Subject, delay, map, of } from 'rxjs';
+import { Observable, Subject, defer, delay, map, of } from 'rxjs';
 
-import {
-  PackageStatus,
-  WarehousePackage,
-} from '../models/package.model';
+import { PackageStatus, Uuid, WarehousePackage } from '../models/package.model';
 
 const INITIAL_PACKAGES: readonly WarehousePackage[] = Object.freeze([
   {
@@ -65,43 +62,45 @@ export class PackageService {
   /** señal pública de solo lectura: nadie puede hacer `.set()` desde fuera. */
   readonly packages = this.packagesState.asReadonly();
 
-  readonly totalsByStatus = computed(() => {
+  readonly totalsByStatus = computed<Record<PackageStatus, number>>(() => {
     const items = this.packages();
     return {
       IN_TRANSIT: items.filter((item) => item.status === 'IN_TRANSIT').length,
       INSPECTED: items.filter((item) => item.status === 'INSPECTED').length,
       REJECTED: items.filter((item) => item.status === 'REJECTED').length,
-    } satisfies Record<PackageStatus, number>;
+    };
   });
 
   /** Disparador interno para refrescar búsquedas tras un cambio de estado. */
   private readonly refreshSource = new Subject<void>();
   readonly refresh$ = this.refreshSource.asObservable();
 
-  updateStatus(id: string, newStatus: PackageStatus): boolean {
-    let changed = false;
-    this.packagesState.update((current) =>
-      current.map((item) => {
-        if (item.id !== id || item.status === newStatus) {
-          return item;
-        }
-        changed = true;
-        return { ...item, status: newStatus, timestamp: new Date() };
-      }),
-    );
-    if (changed) {
-      this.refreshSource.next();
+  updateStatus(id: Uuid, newStatus: PackageStatus): boolean {
+    const target = this.packages().find((item) => item.id === id);
+    if (target === undefined || target.status === newStatus) {
+      return false;
     }
-    return changed;
+
+    this.packagesState.update((current) =>
+      current.map((item) =>
+        item.id === id
+          ? { ...item, status: newStatus, timestamp: new Date() }
+          : item,
+      ),
+    );
+    this.refreshSource.next();
+    return true;
   }
 
   /**
-   * Búsqueda "asíncrona" mockeada. `defer` garantiza que se lea el estado
-   * vigente en cada suscripción (importante con switchMap).
+   * Búsqueda "asíncrona" mockeada. `defer` lee el estado en el momento de la
+   * suscripción, algo importante cuando `switchMap` cancela y re-suscribe.
    */
   search$(term: string): Observable<readonly WarehousePackage[]> {
     const normalized = term.trim().toLocaleLowerCase('es');
-    return of(this.packages()).pipe(
+    return defer(
+      (): Observable<readonly WarehousePackage[]> => of(this.packages()),
+    ).pipe(
       delay(120),
       map((items) =>
         normalized.length === 0

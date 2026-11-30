@@ -7,6 +7,11 @@ import {
   closeCircleOutline,
 } from 'ionicons/icons';
 
+type RegisteredIconName =
+  | 'checkmark-circle-outline'
+  | 'close-circle-outline'
+  | 'archive-outline';
+
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
@@ -19,6 +24,6 @@ export class AppComponent {
       'checkmark-circle-outline': checkmarkCircleOutline,
       'close-circle-outline': closeCircleOutline,
       'archive-outline': archiveOutline,
-    });
+    } satisfies Record<RegisteredIconName, string>);
   }
 }

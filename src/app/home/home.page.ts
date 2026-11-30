@@ -1,4 +1,11 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  Signal,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -23,13 +30,33 @@ import { combineLatest, debounceTime, distinctUntilChanged, startWith, switchMap
 
 import { PackageStatusActionsComponent } from '../components/package-status-actions/package-status-actions.component';
 import {
+  HexColor,
   PackagePriority,
   PackageStatus,
   PriorityFilter,
   StatusChangeEvent,
   WarehousePackage,
+  isPriorityFilter,
 } from '../models/package.model';
 import { PackageService } from '../services/package.service';
+
+const STATUS_LABELS = {
+  IN_TRANSIT: 'En tránsito',
+  INSPECTED: 'Inspeccionado',
+  REJECTED: 'Rechazado',
+} satisfies Record<PackageStatus, string>;
+
+const PRIORITY_LABELS = {
+  CRITICAL: 'Crítica',
+  STANDARD: 'Estándar',
+  LOW: 'Baja',
+} satisfies Record<PackagePriority, string>;
+
+const PRIORITY_COLORS = {
+  CRITICAL: '#fca5a5',
+  STANDARD: '#fbbf24',
+  LOW: '#93c5fd',
+} satisfies Record<PackagePriority, HexColor>;
 
 @Component({
   selector: 'app-home',
@@ -70,7 +97,7 @@ export class HomePage {
    * Pipeline RxJS auditado (Tarea 5): debounce -> distinct -> switchMap -> limpieza
    * automática con takeUntilDestroyed -> puente a Signals con toSignal.
    */
-  readonly searchResults = toSignal(
+  readonly searchResults: Signal<readonly WarehousePackage[]> = toSignal(
     combineLatest([
       this.searchControl.valueChanges.pipe(
         startWith(''),
@@ -82,23 +109,27 @@ export class HomePage {
       switchMap(([term]) => this.packageService.search$(term)),
       takeUntilDestroyed(this.destroyRef),
     ),
-    { initialValue: this.packageService.packages() as readonly WarehousePackage[] },
+    { initialValue: this.packageService.packages() },
   );
 
-  /** Estado derivado 100% reactivo: se recalcula solo cuando cambian sus señales. */
-  readonly visiblePackages = computed<readonly WarehousePackage[]>(() => {
-    const priority = this.priorityFilter();
-    const items = this.searchResults();
-    return priority === 'ALL'
-      ? items
-      : items.filter((item) => item.priority === priority);
-  });
+  /** Estado derivado: se recalcula solo cuando cambian sus señales. */
+  readonly visiblePackages: Signal<readonly WarehousePackage[]> = computed(
+    () => {
+      const priority = this.priorityFilter();
+      const items = this.searchResults();
+      return priority === 'ALL'
+        ? items
+        : items.filter((item) => item.priority === priority);
+    },
+  );
 
-  readonly totalsByStatus = computed(() => this.packageService.totalsByStatus());
+  readonly totalsByStatus: Signal<Record<PackageStatus, number>> = computed(
+    () => this.packageService.totalsByStatus(),
+  );
 
   onPriorityChange(event: CustomEvent<{ value?: unknown }>): void {
-    const value = event.detail.value;
-    if (value === 'ALL' || value === 'CRITICAL' || value === 'STANDARD' || value === 'LOW') {
+    const value: unknown = event.detail.value;
+    if (isPriorityFilter(value)) {
       this.priorityFilter.set(value);
     }
   }
@@ -108,30 +139,15 @@ export class HomePage {
   }
 
   statusLabel(status: PackageStatus): string {
-    const labels: Record<PackageStatus, string> = {
-      IN_TRANSIT: 'En tránsito',
-      INSPECTED: 'Inspeccionado',
-      REJECTED: 'Rechazado',
-    };
-    return labels[status];
+    return STATUS_LABELS[status];
   }
 
   priorityLabel(priority: PackagePriority): string {
-    const labels: Record<PackagePriority, string> = {
-      CRITICAL: 'Crítica',
-      STANDARD: 'Estándar',
-      LOW: 'Baja',
-    };
-    return labels[priority];
+    return PRIORITY_LABELS[priority];
   }
 
-  priorityColor(priority: PackagePriority): string {
-    const colors: Record<PackagePriority, string> = {
-      CRITICAL: '#fca5a5',
-      STANDARD: '#fbbf24',
-      LOW: '#93c5fd',
-    };
-    return colors[priority];
+  priorityColor(priority: PackagePriority): HexColor {
+    return PRIORITY_COLORS[priority];
   }
 
   timeLabel(timestamp: Date): string {
