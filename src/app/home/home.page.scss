@@ -1,0 +1,176 @@
+:host {
+  --app-bg: #0b1220;
+  --surface: #152033;
+  --surface-2: #1c2a41;
+  --text: #f1f5f9;
+  /* WCAG 1.4.3: #cbd5e1 sobre #0b1220 = 11.4:1; badge = 10.8:1 */
+  --text-muted: #cbd5e1;
+  --badge-bg: #263449;
+  --badge-text: #f8fafc;
+  --success: #34d399;
+  --danger: #f87171;
+}
+
+.app-header {
+  --background: #101a2d;
+  --color: var(--text);
+  --border-color: #2c3b55;
+}
+
+.app-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.counter-chip {
+  --background: #1e3a5f;
+  --color: #dbeafe;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-toolbar {
+  --background: #101a2d;
+  --border-color: #2c3b55;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding-inline: 0.5rem;
+}
+
+.tracking-search {
+  flex: 1 1 auto;
+  --background: var(--surface);
+  --color: var(--text);
+  --icon-color: #94a3b8;
+  --placeholder-color: #cbd5e1;
+}
+
+.priority-select {
+  flex: 0 0 8.5rem;
+  --background: var(--surface);
+  --color: var(--text);
+  font-size: 0.85rem;
+}
+
+.workbench {
+  --background: var(--app-bg);
+  --color: var(--text);
+  padding: 0 0.75rem 2rem;
+}
+
+.summary {
+  padding: 1rem 0.25rem 0.75rem;
+}
+
+.section-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+  font-weight: 750;
+  color: var(--text);
+}
+
+.muted-copy {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.package-list {
+  background: transparent;
+  padding: 0;
+}
+
+.package-row {
+  --background: var(--surface);
+  --color: var(--text);
+  --border-color: #2c3b55;
+  --padding-start: 0.9rem;
+  --padding-end: 0.6rem;
+  --inner-padding-end: 0;
+  margin-bottom: 0.7rem;
+  border-left: 6px solid transparent;
+  border-radius: 12px;
+  min-height: 92px;
+}
+
+.package-row.status-inspected {
+  --background: #12352c;
+}
+
+.package-row.status-rejected {
+  --background: #3a1f2b;
+}
+
+.package-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  white-space: normal;
+  margin: 0.55rem 0;
+}
+
+.tracking-code {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.meta-line {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.row-trailing {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0.3rem;
+  justify-items: end;
+  margin-left: 0.4rem;
+}
+
+.status-badge,
+.priority-tag {
+  display: inline-block;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+app-package-status-actions {
+  grid-column: 1 / -1;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 4rem 1rem;
+  text-align: center;
+}
+
+.empty-state ion-icon {
+  font-size: 3rem;
+  color: var(--text-muted);
+}
+
+.empty-state h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

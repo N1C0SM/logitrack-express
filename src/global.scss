@@ -1,0 +1,28 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Tema oscuro obligatorio para almacén con baja luminosidad.
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/* Siempre oscuro: los operarios trabajan con iluminación reducida. */
+@import "@ionic/angular/css/palettes/dark.always.css";
+
+html,
+body {
+  background: #0b1220;
+  color: #f1f5f9;
+}

@@ -1,0 +1,27 @@
+.quick-actions {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+ion-button {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  min-width: 48px;
+  min-height: 48px;
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+/* WCAG 2.4.7 Focus Visible: anillo ámbar de 3 px, visible con teclado. */
+ion-button::part(native):focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ion-button::part(native) {
+    transition: none;
+  }
+}

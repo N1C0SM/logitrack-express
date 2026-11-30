@@ -1,0 +1,27 @@
+<div
+  class="quick-actions"
+  role="group"
+  [attr.aria-label]="'Acciones rápidas para ' + package.trackingCode"
+>
+  <ion-button
+    fill="clear"
+    size="small"
+    color="success"
+    [disabled]="package.status === 'INSPECTED'"
+    [attr.aria-label]="'Marcar ' + package.trackingCode + ' como inspeccionado'"
+    (click)="inspect()"
+  >
+    <ion-icon slot="icon-only" name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+  </ion-button>
+
+  <ion-button
+    fill="clear"
+    size="small"
+    color="danger"
+    [disabled]="package.status === 'REJECTED'"
+    [attr.aria-label]="'Rechazar ' + package.trackingCode"
+    (click)="reject()"
+  >
+    <ion-icon slot="icon-only" name="close-circle-outline" aria-hidden="true"></ion-icon>
+  </ion-button>
+</div>

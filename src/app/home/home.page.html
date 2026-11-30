@@ -1,0 +1,96 @@
+<ion-header [translucent]="false" class="app-header">
+  <ion-toolbar>
+    <ion-title class="app-title">LogiTrack Express · Recepción</ion-title>
+    <ion-buttons slot="end">
+      <ion-chip class="counter-chip" aria-label="Paquetes inspeccionados">
+        <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+        <ion-label>{{ totalsByStatus().INSPECTED }}</ion-label>
+      </ion-chip>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar class="filter-toolbar">
+    <ion-searchbar
+      [formControl]="searchControl"
+      placeholder="Buscar LTK-XXXX-ES"
+      aria-label="Buscar paquete por código de seguimiento"
+      autocomplete="off"
+      debounce="0"
+      class="tracking-search"
+    ></ion-searchbar>
+
+    <ion-select
+      class="priority-select"
+      interface="popover"
+      label="Prioridad"
+      label-placement="stacked"
+      [value]="priorityFilter()"
+      (ionChange)="onPriorityChange($event)"
+      aria-label="Filtrar paquetes por prioridad"
+    >
+      <ion-select-option value="ALL">Todas</ion-select-option>
+      <ion-select-option value="CRITICAL">Crítica</ion-select-option>
+      <ion-select-option value="STANDARD">Estándar</ion-select-option>
+      <ion-select-option value="LOW">Baja</ion-select-option>
+    </ion-select>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="workbench">
+  <section class="summary" aria-labelledby="summary-title">
+    <h1 id="summary-title" class="section-title">Cinta 04 · Control de calidad</h1>
+    <!-- Texto atenuado corregido: --text-muted cumple 1.4.3 (11.4:1) -->
+    @if (visiblePackages().length > 0) {
+      <p class="muted-copy">
+        {{ visiblePackages().length }} paquetes en cola · turno mañana · navegación por teclado disponible
+      </p>
+    } @else {
+      <p class="muted-copy">Sin coincidencias con los filtros actuales.</p>
+    }
+  </section>
+
+  <ion-list class="package-list" aria-label="Listado de paquetes en la cinta">
+    @for (pkg of visiblePackages(); track pkg.id) {
+      <ion-item-sliding>
+        <ion-item
+          class="package-row"
+          [class]="'package-row status-' + pkg.status.toLowerCase()"
+          [style.border-left-color]="priorityColor(pkg.priority)"
+          [attr.data-tracking]="pkg.trackingCode"
+        >
+          <ion-label class="package-info">
+            <span class="tracking-code">{{ pkg.trackingCode }}</span>
+            <span class="meta-line">{{ pkg.destinationHub }}</span>
+            <span class="meta-line">
+              {{ pkg.weightKg.toFixed(1) }} kg · {{ timeLabel(pkg.timestamp) }}
+            </span>
+          </ion-label>
+
+          <div class="row-trailing">
+            <!-- Insignias con texto claro sobre fondo oscuro: ratio 10.8:1 -->
+            <span class="status-badge" [attr.aria-label]="'Estado: ' + statusLabel(pkg.status)">
+              {{ statusLabel(pkg.status) }}
+            </span>
+            <span class="priority-tag" [attr.aria-label]="'Prioridad ' + priorityLabel(pkg.priority)">
+              {{ priorityLabel(pkg.priority) }}
+            </span>
+            <app-package-status-actions
+              [package]="pkg"
+              (statusChange)="onStatusChange($event)"
+            ></app-package-status-actions>
+          </div>
+        </ion-item>
+
+        <ion-item-options side="end">
+          <ion-item-option color="success">Verificado</ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    } @empty {
+      <div class="empty-state" role="status">
+        <ion-icon name="archive-outline" aria-hidden="true"></ion-icon>
+        <h2>Sin paquetes</h2>
+        <p class="muted-copy">Ajusta la búsqueda o el filtro de prioridad.</p>
+      </div>
+    }
+  </ion-list>
+</ion-content>
